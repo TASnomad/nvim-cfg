@@ -2,8 +2,8 @@ vim.loader.enable()
 
 local version = vim.version
 
--- Allowing all versions 0.12.x
-local expected_ver = version.range("0.12")
+-- Allowing all versions 0.12.x & 0.13.x
+local expected_ver = version.range("0.12 - 0.13")
 ---@cast expected_ver vim.VersionRange
 local current_ver = version()
 local result_ver = expected_ver:has(current_ver)
