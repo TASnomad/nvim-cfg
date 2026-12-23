@@ -18,6 +18,12 @@ keymap.set("n", "<C-J>", "<C-W><C-J>")
 -- Clearing search highlights in normal mode
 keymap.set("n", "<Esc>", "<cmd>nohlsearch<CR>")
 
+-- Custom multicursor clear keybinding (since <C-l> as already another keybinding)
+local mc_ns = vim.api.nvim_create_namespace('nvim.multicursor')
+vim.keymap.set('n', '<F10>', function()
+    vim.api.nvim_buf_clear_namespace(0, mc_ns, 0, -1)
+end, { desc = "Clear multicursors" })
+
 -- Continuous visual shifting (does not exit Visual mode), `gv` means
 -- to reselect previous visual area, see https://superuser.com/q/310417/736190
 keymap.set("x", "<", "<gv")
