@@ -105,7 +105,7 @@ vim.api.nvim_create_autocmd({ "TextYankPost" }, {
     group = vim.api.nvim_create_augroup("highlight_yank", { clear = true }),
     callback = function()
         -- We can use YankColor
-        vim.highlight.on_yank { higroup = "IncSearch", timeout = 300 }
+        vim.hl.hl_op { higroup = "IncSearch", timeout = 300 }
     end
 })
 
