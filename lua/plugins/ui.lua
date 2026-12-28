@@ -134,10 +134,23 @@ return {
         },
     },
     {
+        "folke/zen-mode.nvim",
+        opts = {}
+    },
+    {
         "numToStr/FTerm.nvim",
         keys = {
-            { "<C-g>", function() require("FTerm").toggle() end, desc = "Toggle terminal" },
-            { "<C-g>", "<C-\\><C-n><cmd>lua require('FTerm').toggle()<cr>", mode = "t", desc = "Toggle terminal" },
+            {
+                "<C-g>",
+                function() require("FTerm").toggle() end,
+                desc = "Toggle terminal"
+            },
+            {
+                "<C-g>",
+                "<C-\\><C-n><cmd>lua require('FTerm').toggle()<cr>",
+                mode = "t",
+                desc = "Toggle terminal"
+            },
         },
         config = function()
             require("config.fterm")

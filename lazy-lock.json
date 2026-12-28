@@ -39,5 +39,6 @@
   "vim-tmux": { "branch": "master", "commit": "cfe76281efc29890548cf9eedd42ad51c7a1faf0" },
   "vim-wakatime": { "branch": "master", "commit": "9f8a1d3b9c6f3a948988a0896b3227c1e1f74a58" },
   "which-key.nvim": { "branch": "main", "commit": "3aab2147e74890957785941f0c1ad87d0a44c15a" },
-  "witch-colors": { "branch": "main", "commit": "6d1be4caf13ff8dd7a80f0ffbc95db5499b82395" }
+  "witch-colors": { "branch": "main", "commit": "6d1be4caf13ff8dd7a80f0ffbc95db5499b82395" },
+  "zen-mode.nvim": { "branch": "main", "commit": "8564ce6d29ec7554eb9df578efa882d33b3c23a7" }
 }
