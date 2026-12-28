@@ -7,14 +7,8 @@ return {
         end,
     },
     {
-        "tpope/vim-fugitive",
-        config = function()
-            require("config.fugitive")
-        end,
-    },
-    {
         "NeogitOrg/neogit",
-        -- loaded on first :Neogit (<leader>gg is mapped in lua/config/fugitive.lua)
+        -- loaded on first :Neogit (git keymaps are in lua/mappings.lua)
         cmd = { "Neogit", "NeogitCommit", "NeogitLogCurrent", "NeogitResetState" },
         dependencies = {
             "nvim-lua/plenary.nvim",  -- required

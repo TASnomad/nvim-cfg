@@ -77,7 +77,7 @@ nvim_tree.setup {
                 enable = true,
                 chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890",
                 exclude = {
-                    filetype = { "notify", "qf", "diff", "fugitive", "fugitiveblame" },
+                    filetype = { "notify", "qf", "diff", "gitsigns-blame" },
                     buftype = { "nofile", "terminal", "help" },
                 },
             },

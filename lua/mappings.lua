@@ -183,3 +183,8 @@ keymap.set("n", "<leader>fr", function() require("snacks").picker.recent() end, 
 keymap.set("n", "<leader>tv", function() require("snacks").picker.todo_comments() end, {
     desc = "List all TODOs"
 })
+
+-- Git: everything else happens in Neogit (stage, commit, pull/push, fetch, branches),
+-- or in the <C-g> terminal. Hunk navigation/preview: lua/config/gitsigns.lua.
+keymap.set("n", "<leader>gg", "<cmd>Neogit<cr>", { desc = "Git: UI" })
+keymap.set({ "n", "x" }, "<leader>gb", "<cmd>Gitsigns blame<cr>", { desc = "Git: blame file" })
