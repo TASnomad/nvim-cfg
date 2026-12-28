@@ -87,12 +87,12 @@ vim.api.nvim_create_autocmd({ "ColorScheme" }, {
     callback = function()
         local highlights = {
             -- For cursor colors
-            Cursor      = { bold = true, bg = "#00C918", fg = "black" },
-            Cursor2     = { fg = "red", bg = "red" },
+            Cursor                     = { bold = true, bg = "#00C918", fg = "black" },
+            Cursor2                    = { fg = "red", bg = "red" },
             -- For floating window border
-            FloatBorder = { fg = "LightGreen", bg = "NONE" },
+            FloatBorder                = { fg = "LightGreen", bg = "NONE" },
             -- For matching parentheses
-            MatchParen  = { bold = true, underline = true },
+            MatchParen                 = { bold = true, underline = true },
             -- Diagnostic virtual text with line backgrounds (the Error Lens look)
             DiagnosticVirtualTextError = { fg = "#E04343", bg = "#3B1F1F" },
             DiagnosticVirtualTextWarn  = { fg = "#CCA82A", bg = "#2F2A1A" },

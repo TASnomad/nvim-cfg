@@ -20,22 +20,8 @@ vim.g.loaded_node_provider = 0
 vim.g.did_install_default_menus = 1
 
 
-if utils.executable('python3') then
-    if vim.g.is_win then
-        vim.g.python3_host_prog = vim.fn.substitute(vim.fn.exepath("python3"), ".exe$", '', 'g')
-    else
-        local python_host = vim.fn.expand("$HOME/.local/bin/pynvim-python")
-        vim.g.python3_host_prog =
-            utils.executable(python_host) and python_host or vim.fn.exepath("python3")
-    end
-else
-    -- Only vim-mundo needs python3: warn, but keep loading the rest of this file.
-    vim.g.loaded_python3_provider = 0
-    vim.schedule(function()
-        vim.notify("python3 not found: vim-mundo (undo tree) won't work",
-            vim.log.levels.WARN, { title = "Python provider" })
-    end)
-end
+-- No plugin needs the Python provider (vim-mundo was the last one)
+vim.g.loaded_python3_provider = 0
 
 vim.g.mapleader = " "
 
@@ -66,6 +52,3 @@ vim.g.loaded_tutor_mode_plugin = 1
 -- Disable sql omni completion, it is broken.
 vim.g.loaded_sql_completion = 1
 
--- vim-mundo
-vim.g.mundo_verbose_graph = 0
-vim.g.mundo_width = 80

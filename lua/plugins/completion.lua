@@ -15,7 +15,6 @@ return {
                 "buffer",
             },
         },
-
         completion = {
             list = {
                 selection = {
@@ -23,17 +22,19 @@ return {
                     auto_insert = true,
                 },
             },
-
             menu = {
                 border = "rounded",
                 draw = {
                     columns = {
-                        { "kind_icon",        "label", gap = 1 },
+                        {
+                            "kind_icon",
+                            "label",
+                            gap = 1
+                        },
                         { "label_description" },
                     },
                 },
             },
-
             documentation = {
                 auto_show = true,
                 auto_show_delay_ms = 100,
@@ -43,53 +44,43 @@ return {
                 },
             },
         },
-
         keymap = {
             preset = "none",
-
             ["<Tab>"] = {
                 "select_next",
                 "fallback",
             },
-
             ["<S-Tab>"] = {
                 "select_prev",
                 "fallback",
             },
-
             ["<CR>"] = {
                 "accept",
                 "fallback",
             },
-
             ["<C-e>"] = {
                 "cancel",
                 "fallback",
             },
-
             ["<Esc>"] = {
                 "cancel",
                 "fallback",
             },
-
             ["<C-d>"] = {
                 "scroll_documentation_up",
                 "fallback",
             },
-
             ["<C-f>"] = {
                 "scroll_documentation_down",
                 "fallback",
             },
         },
-
         cmdline = {
             enabled = true,
             completion = {
                 menu = {
                     auto_show = true,
                 },
-
                 list = {
                     selection = {
                         preselect = true,
@@ -97,31 +88,25 @@ return {
                     },
                 },
             },
-
             keymap = {
                 preset = "cmdline",
-
                 ["<Tab>"] = {
                     "show_and_insert_or_accept_single",
                     "select_next",
                 },
-
                 ["<S-Tab>"] = {
                     "show_and_insert_or_accept_single",
                     "select_prev",
                 },
-
                 ["<C-y>"] = {
                     "select_and_accept",
                     "fallback",
                 },
-
                 ["<C-e>"] = {
                     "cancel",
                     "fallback",
                 },
             },
-
             sources = {
                 "cmdline",
                 "buffer",

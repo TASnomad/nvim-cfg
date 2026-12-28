@@ -1,5 +1,4 @@
 return {
-    "folke/neoconf.nvim",
     -- the only mason.setup(): lua/config/lsp.lua and lua/config/dap.lua rely on it
     { "williamboman/mason.nvim", opts = {} },
     "williamboman/mason-lspconfig.nvim",
@@ -27,9 +26,6 @@ return {
     },
     {
         "neovim/nvim-lspconfig",
-        dependencies = {
-            "folke/neoconf.nvim",
-        },
         event = { "BufReadPre", "BufNewFile" },
         config = function()
             require("config.lsp")

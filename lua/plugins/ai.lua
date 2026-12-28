@@ -1,20 +1,6 @@
-local function available_cli()
-    if vim.fn.executable("codex") == 1 then
-        return "codex"
-    elseif vim.fn.executable("claude") == 1 then
-        return "claude"
-    elseif vim.fn.executable("cursor-agent") == 1 then
-        return "cursor"
-    end
-end
-
 return {
     {
         "folke/sidekick.nvim",
-
-        cond = function()
-            return available_cli() ~= nil
-        end,
 
         dependencies = {
             "folke/snacks.nvim",
@@ -49,8 +35,10 @@ return {
             {
                 "<leader>aa",
                 function()
+                    -- reopens the running session; otherwise picks the installed CLI
+                    -- (automatically when only one is installed)
                     require("sidekick.cli").toggle({
-                        name = available_cli(),
+                        filter = { installed = true },
                         focus = true,
                     })
                 end,

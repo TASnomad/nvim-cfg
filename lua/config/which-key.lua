@@ -29,3 +29,16 @@ require("which-key").setup {
     },
     show_help = true, -- show help message on the command line when the popup is visible
 }
+
+-- Readable descriptions for Neovim's built-in LSP keys (:h lsp-defaults), which
+-- replaced the custom gr / gi / <space>rn / <leader>ca / K mappings.
+require("which-key").add({
+    { "gr",  group = "LSP" },
+    { "grr", desc = "References (was gr)" },
+    { "gri", desc = "Go to implementation (was gi)" },
+    { "grn", desc = "Rename symbol (was <space>rn)" },
+    { "gra", desc = "Code actions (was <leader>ca)", mode = { "n", "x" } },
+    { "grt", desc = "Go to type definition" },
+    { "gO",  desc = "Document symbols" },
+    { "K",   desc = "Hover documentation" },
+})

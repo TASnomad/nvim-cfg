@@ -136,26 +136,18 @@ local custom_attach = function(client, bufnr)
         return vim.tbl_extend("force", opts, { desc = desc })
     end
 
+    -- Hover, references, implementation, rename, code action, type definition and
+    -- document symbols use Neovim's defaults (:h lsp-defaults); their which-key
+    -- descriptions are in lua/config/which-key.lua.
     vim.keymap.set("n", "gd", vim.lsp.buf.definition, with_desc("go to definition"))
     vim.keymap.set("n", "gD", vim.lsp.buf.declaration, with_desc("go to declaration"))
-    vim.keymap.set("n", "gi", vim.lsp.buf.implementation, with_desc("go to implementation"))
-    vim.keymap.set("n", "K", vim.lsp.buf.hover, with_desc("Show information"))
     vim.keymap.set("n", "gK", vim.lsp.buf.signature_help, with_desc("Show signature"))
-    vim.keymap.set("n", "<space>wa", vim.lsp.buf.add_workspace_folder, with_desc("Add workspace folder"))
-    vim.keymap.set("n", "<space>wr", vim.lsp.buf.remove_workspace_folder, with_desc("Remove workspace folder"))
-    vim.keymap.set("n", "<space>wl", function() inspect(vim.lsp.buf.list_workspace_folders()) end,
-        with_desc("List workspace folders"))
-    vim.keymap.set("n", "<space>rn", vim.lsp.buf.rename, with_desc("Rename symbol"))
-    vim.keymap.set("n", "gr", vim.lsp.buf.references, with_desc("Show references"))
-    vim.keymap.set("n", "gp", function()
-        vim.diagnostic.jump({ count = -1, float = true })
-    end, with_desc("Go to prev issue"))
-    vim.keymap.set("n", "gn", function()
-        vim.diagnostic.jump({ count = 1, float = true })
-    end, with_desc("Go to next issue"))
+    -- Next/previous diagnostic: Neovim's ]d / [d, typed )d / (d (see lua/mappings.lua);
+    -- the float on jump comes from `jump.on_jump` in the diagnostic config below.
     vim.keymap.set("n", "<leader>q", function() vim.diagnostic.setqflist({ open = true }) end,
         with_desc("Show diagnostics in quickfix list"))
-    vim.keymap.set("n", "<leader>ca", vim.lsp.buf.code_action, with_desc("Show LSP actions"))
+    vim.keymap.set("n", "<leader>Q", function() vim.diagnostic.setloclist({ open = true }) end,
+        with_desc("Show buffer diagnostics in location list"))
 
     if vim.lsp.inlay_hint then
         vim.keymap.set('n', '<leader>L', function()
@@ -200,7 +192,6 @@ local custom_attach = function(client, bufnr)
 end
 
 
-require("neoconf").setup({})
 -- mason itself is set up by its plugin spec (lua/plugins/lsp.lua)
 
 mason_lspconfig.setup({
@@ -247,6 +238,12 @@ vim.diagnostic.config({
     underline = true,
     update_in_insert = false,
     severity_sort = true,
+    -- show the diagnostic float after ]d / [d (and other vim.diagnostic.jump calls)
+    jump = {
+        on_jump = function(_, bufnr)
+            vim.diagnostic.open_float({ bufnr = bufnr, scope = "cursor", focus = false })
+        end,
+    },
     float = {
         border = "rounded",
         source = true,

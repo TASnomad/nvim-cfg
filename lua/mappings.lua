@@ -149,9 +149,14 @@ keymap.set(
     { desc = "move selection down" }
 )
 
-keymap.set("n", "<leader>u", "<cmd>MundoToggle<cr>", {
+-- Built-in undo tree (Neovim 0.12+): moving the cursor in it restores that state.
+-- packadd here, not at startup: lazy.nvim resets the runtimepath when it starts.
+keymap.set("n", "<leader>u", function()
+    vim.cmd.packadd("nvim.undotree")
+    require("undotree").open({ command = "80vnew" })
+end, {
     silent = true,
-    desc = "Interactive mundo"
+    desc = "Toggle undo tree"
 })
 
 -- Pickers (snacks.picker, configured to behave like telescope: lua/config/picker.lua)
@@ -188,3 +193,19 @@ keymap.set("n", "<leader>tv", function() require("snacks").picker.todo_comments(
 -- or in the <C-g> terminal. Hunk navigation/preview: lua/config/gitsigns.lua.
 keymap.set("n", "<leader>gg", "<cmd>Neogit<cr>", { desc = "Git: UI" })
 keymap.set({ "n", "x" }, "<leader>gb", "<cmd>Gitsigns blame<cr>", { desc = "Git: blame file" })
+
+-- AZERTY: [ and ] need AltGr (PC) or Option+Shift (Mac), ( and ) are unshifted.
+-- Use ( and ) as the [ / ] prefixes: )d / (d diagnostics, )c / (c git hunks,
+-- )q / (q quickfix... (remap = true so they reach the [ / ] mappings).
+-- Cost: Vim's sentence motions ( and ).
+keymap.set({ "n", "x", "o" }, "(", "[", { remap = true, desc = "[ (AZERTY)" })
+keymap.set({ "n", "x", "o" }, ")", "]", { remap = true, desc = "] (AZERTY)" })
+
+-- Floating shell (snacks.nvim terminal): persistent, toggled from normal or terminal mode.
+-- In the terminal: double <Esc> for normal mode, q (normal mode) hides it.
+local function toggle_terminal()
+    require("snacks").terminal.toggle(nil, {
+        win = { position = "float", border = "double", width = 0.9, height = 0.9 },
+    })
+end
+keymap.set({ "n", "t" }, "<C-g>", toggle_terminal, { desc = "Toggle terminal" })
