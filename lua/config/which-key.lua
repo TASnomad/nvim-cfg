@@ -26,7 +26,6 @@ require("which-key").setup {
     layout = {
         width = { min = 20, max = 50 }, -- min and max width of the columns
         spacing = 1,                    -- spacing between columns
-        align = "center",               -- align columns left, center or right
     },
     show_help = true, -- show help message on the command line when the popup is visible
 }

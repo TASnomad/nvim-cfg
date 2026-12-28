@@ -1,15 +1,10 @@
-local dap             = require("dap")
-local dapui           = require("dapui")
 local mason_lspconfig = require("mason-lspconfig")
-local capabilities    = vim.tbl_deep_extend(
-    "force",
-    vim.lsp.protocol.make_client_capabilities(),
-    require("blink.cmp").get_lsp_capabilities()
-)
 
-if capabilities.textDocument.completion.dynamicRegistration == false then
-    capabilities.textDocument.completion.dynamicRegistration = true
-end
+-- Completion capabilities: blink.cmp sets them for every server itself
+-- (vim.lsp.config('*', ...) in its plugin file), nothing to do here.
+-- Do NOT advertise `completion.dynamicRegistration = true`: lua_ls then registers
+-- completion dynamically instead of declaring `completionProvider`, and blink.cmp
+-- only asks servers that declare it, so Lua files got no LSP completions.
 
 local servers = {
     pylsp = {
@@ -34,18 +29,9 @@ local servers = {
                 -- Tell the language server which version of Lua you're using (most likely LuaJIT in the case of Neovim)
                 version = "LuaJIT",
             },
-            diagnostics = {
-                -- Get the language server to recognize the `vim` global
-                globals = { "vim" },
-            },
-            workspace = {
-                -- see also https://github.com/sumneko/lua-language-server/wiki/Libraries#link-to-workspace .
-                -- Lua-dev.nvim also has similar settings for sumneko lua, https://github.com/folke/lua-dev.nvim/blob/main/lua/lua-dev/sumneko.lua .
-                -- Make the server aware of Neovim runtime files,
-                library = vim.api.nvim_get_runtime_file("", true),
-                maxPreload = 2000,
-                preloadFileSize = 50000,
-            },
+            -- No workspace.library here: lazydev.nvim (lua/plugins/lsp.lua) gives lua_ls
+            -- the Neovim runtime, plus a plugin's types only once it is `require`d,
+            -- and only in Neovim config/plugin directories.
         },
     },
     dockerls = {},
@@ -108,18 +94,6 @@ if vim.fn.executable("nix-build") == 1 then
     }
 end
 
-local function merge(t1, t2)
-    local r = t1
-    for k, v in pairs(t2) do
-        if (type(v) == "table") and (type(r[k] or false) == "table") then
-            merge(r[k], t2[k])
-        else
-            r[k] = v
-        end
-    end
-    return r
-end
-
 local diagnostic_float_group = vim.api.nvim_create_augroup("lsp_diagnostic_float", { clear = true })
 vim.api.nvim_create_autocmd("CursorHold", {
     group = diagnostic_float_group,
@@ -130,7 +104,7 @@ vim.api.nvim_create_autocmd("CursorHold", {
             focusable = false,
             close_events = { "BufLeave", "CursorMoved", "InsertEnter", "FocusLost" },
             border = "rounded",
-            source = "always",
+            source = true,
             prefix = " ",
             scope = "cursor"
         }
@@ -156,62 +130,53 @@ local custom_attach = function(client, bufnr)
     -- Mappings.
     local opts = { silent = true, buffer = bufnr, noremap = true }
 
-    vim.keymap.set("n", "gd", vim.lsp.buf.definition, merge(opts, { desc = "go to definition" }))
-    vim.keymap.set("n", "gD", vim.lsp.buf.declaration, merge(opts, { desc = "go to declaration" }))
-    vim.keymap.set("n", "gi", vim.lsp.buf.implementation, merge(opts, { desc = "go to implementation" }))
-    vim.keymap.set("n", "K", vim.lsp.buf.hover, merge(opts, { desc = "Show information" }))
-    vim.keymap.set("n", "gK", vim.lsp.buf.signature_help, merge(opts, { desc = "Show signature" }))
-    vim.keymap.set("n", "<space>wa", vim.lsp.buf.add_workspace_folder, opts)
-    vim.keymap.set("n", "<space>wr", vim.lsp.buf.remove_workspace_folder, opts)
-    vim.keymap.set("n", "<space>wl", function() inspect(vim.lsp.buf.list_workspace_folders()) end, opts)
-    vim.keymap.set("n", "<space>rn", vim.lsp.buf.rename, opts)
-    vim.keymap.set("n", "gr", vim.lsp.buf.references, merge(opts, { desc = "Show references" }))
+    -- Returns a copy of `opts` with a description: `opts` itself is never modified,
+    -- so descriptions can't leak from one mapping to the next.
+    local function with_desc(desc)
+        return vim.tbl_extend("force", opts, { desc = desc })
+    end
+
+    vim.keymap.set("n", "gd", vim.lsp.buf.definition, with_desc("go to definition"))
+    vim.keymap.set("n", "gD", vim.lsp.buf.declaration, with_desc("go to declaration"))
+    vim.keymap.set("n", "gi", vim.lsp.buf.implementation, with_desc("go to implementation"))
+    vim.keymap.set("n", "K", vim.lsp.buf.hover, with_desc("Show information"))
+    vim.keymap.set("n", "gK", vim.lsp.buf.signature_help, with_desc("Show signature"))
+    vim.keymap.set("n", "<space>wa", vim.lsp.buf.add_workspace_folder, with_desc("Add workspace folder"))
+    vim.keymap.set("n", "<space>wr", vim.lsp.buf.remove_workspace_folder, with_desc("Remove workspace folder"))
+    vim.keymap.set("n", "<space>wl", function() inspect(vim.lsp.buf.list_workspace_folders()) end,
+        with_desc("List workspace folders"))
+    vim.keymap.set("n", "<space>rn", vim.lsp.buf.rename, with_desc("Rename symbol"))
+    vim.keymap.set("n", "gr", vim.lsp.buf.references, with_desc("Show references"))
     vim.keymap.set("n", "gp", function()
         vim.diagnostic.jump({ count = -1, float = true })
-    end, merge(opts, { desc = "Go to prev issue" }))
+    end, with_desc("Go to prev issue"))
     vim.keymap.set("n", "gn", function()
         vim.diagnostic.jump({ count = 1, float = true })
-    end, merge(opts, { desc = "Go to next issue" }))
+    end, with_desc("Go to next issue"))
     vim.keymap.set("n", "<leader>q", function() vim.diagnostic.setqflist({ open = true }) end,
-        merge(opts, { desc = "Show diagnostics in quickfix list" }))
-    vim.keymap.set("n", "<leader>ca", vim.lsp.buf.code_action, merge(opts, { desc = "Show LSP actions" }))
+        with_desc("Show diagnostics in quickfix list"))
+    vim.keymap.set("n", "<leader>ca", vim.lsp.buf.code_action, with_desc("Show LSP actions"))
 
     if vim.lsp.inlay_hint then
         vim.keymap.set('n', '<leader>L', function()
             local filter = { bufnr = bufnr }
             local enabled = vim.lsp.inlay_hint.is_enabled(filter)
             vim.lsp.inlay_hint.enable(not enabled, filter)
-        end, merge(opts, { desc = "Toggle inlay hints" }))
+        end, with_desc("Toggle inlay hints"))
     end
 
-    -- Debugger
-    vim.keymap.set("n", "<leader>du", dapui.toggle, { desc = "Toggle debugger UI" })
-    vim.keymap.set("n", "<leader>dt", dap.toggle_breakpoint, { desc = "Toggle breakpoint" })
-    vim.keymap.set("n", "<leader>dc", dap.continue, { desc = "Continue" })
-    vim.keymap.set("n", "<leader>dsi", dap.step_into, { desc = "Step Into" })
-    vim.keymap.set("n", "<leader>dso", dap.step_over, { desc = "Step Over" })
-    vim.keymap.set("n", "<leader>dst", dap.step_out, { desc = "Step Out" })
-    vim.keymap.set("n", "<leader>dr", dap.repl.open, { desc = "Open REPL" })
-    vim.keymap.set("n", "<leader>dl", dap.run_last, { desc = "Run Last" })
-    vim.keymap.set("n", "<leader>dq", function()
-        dap.terminate()
-        dapui.close()
-    end, { desc = "Terminate" })
-    vim.keymap.set("n", "<leader>db", dap.list_breakpoints, { desc = "List Breakpoints" })
-    vim.keymap.set("n", "<leader>de", function()
-        dap.set_exception_breakpoints({ "all" })
-    end, { desc = "Set Exception Breakpoints" })
+    -- Debugger keymaps: see lua/config/dap.lua
 
     -- Set some key bindings conditional on server capabilities
     if client.server_capabilities.documentFormattingProvider then
         vim.keymap.set("n", "<space>f", function()
             vim.lsp.buf.format({ async = false, id = client.id })
-        end, opts)
+        end, with_desc("Format buffer"))
     end
     if client.server_capabilities.documentRangeFormattingProvider then
         vim.keymap.set("x", "<space>f", function()
             vim.lsp.buf.format({ async = false, id = client.id })
-        end, opts)
+        end, with_desc("Format selection"))
     end
 
     -- The blow command will highlight the current variable and its usages in the buffer.
@@ -236,7 +201,7 @@ end
 
 
 require("neoconf").setup({})
-require("mason").setup()
+-- mason itself is set up by its plugin spec (lua/plugins/lsp.lua)
 
 mason_lspconfig.setup({
     automatic_enable = false,
@@ -245,7 +210,6 @@ mason_lspconfig.setup({
 
 for k, v in pairs(servers) do
     vim.lsp.config(k, {
-        capabilities = capabilities,
         on_attach = custom_attach,
         before_init = k == "pylsp" and configure_pylsp_venv or nil,
         settings = v,
@@ -292,8 +256,5 @@ vim.diagnostic.config({
     }
 })
 
--- Line background highlights (the Error Lens signature look)
-vim.api.nvim_set_hl(0, "DiagnosticVirtualTextError", { fg = "#E04343", bg = "#3B1F1F", bold = false })
-vim.api.nvim_set_hl(0, "DiagnosticVirtualTextWarn", { fg = "#CCA82A", bg = "#2F2A1A" })
-vim.api.nvim_set_hl(0, "DiagnosticVirtualTextInfo", { fg = "#3794FF", bg = "#1A2535" })
-vim.api.nvim_set_hl(0, "DiagnosticVirtualTextHint", { fg = "#1EB464", bg = "#1a2b22" })
+-- The DiagnosticVirtualText* colours (Error Lens look) are set in lua/autocommands.lua,
+-- with the other highlight overrides, so they survive colorscheme changes.

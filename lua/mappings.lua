@@ -50,24 +50,20 @@ keymap.set("n", "<leader>ev", "<cmd>tabnew $MYVIMRC  <bar> tcd %:h<cr>", {
     desc = "Open nvim init.lua file"
 })
 
-keymap.set("n", "gx", "<cmd>:sil !open <cWORD><cr>", {
+-- gx: Neovim's built-in is used (opens the URL / path under cursor, cross-platform)
+
+-- Delete the current buffer; windows showing it are closed too (plain :bdelete).
+-- `confirm`: unsaved changes are asked about instead of failing.
+keymap.set("n", "<leader>bk", "<cmd>confirm bdelete<cr>", {
     silent = true,
-    noremap = false
+    desc = "Delete buffer",
 })
 
-keymap.set("n", "<leader>bk", ":bd<cr>", {
+-- lazy.nvim can't re-source the config, so restart Nvim instead: the session
+-- (windows, buffers, tabs) is saved and restored, see `:h :restart`.
+keymap.set("n", "<leader>sv", "<cmd>restart<cr>", {
     silent = true,
-})
-
-keymap.set("n", "<leader>sv", function()
-    vim.cmd([[
-        update $MYVIMRC
-        source $MYVIMRC
-    ]])
-    vim.notify("Nvim config reloaded!", vim.log.levels.INFO, { title = "nvim-config" })
-end, {
-    silent = true,
-    desc = "Reload nvim config"
+    desc = "Restart nvim (reload config)"
 })
 
 keymap.set("n", "<space>o", "printf('m`%so<ESC>``', v:count1)", {
@@ -88,19 +84,13 @@ keymap.set("n", "<leader>v", "printf('`[%s`]', getregtype()[0])", {
 
 -- Always use very magic mode for searching
 keymap.set("n", "/", [[/\v]], {
-    desc = "Search in open buffers"
+    desc = "Search (very magic regex)"
 })
 
 -- Close location list or quickfix list if they are present, see https://superuser.com/q/355325/736190
 keymap.set("n", [[\x]], "<cmd>windo lclose <bar> cclose <cr>", {
     silent = true,
     desc = "close qf and location list",
-})
-
--- Delete a buffer, without closing the window, see https://stackoverflow.com/q/4465095/6064933
-keymap.set("n", [[\d]], "<cmd>bprevious <bar> bdelete #<cr>", {
-    silent = true,
-    desc = "delete buffer",
 })
 
 -- Use Esc to quit builtin terminal
@@ -164,30 +154,32 @@ keymap.set("n", "<leader>u", "<cmd>MundoToggle<cr>", {
     desc = "Interactive mundo"
 })
 
-keymap.set("n", "<leader>ff", function() require('telescope.builtin').find_files() end, {
+-- Pickers (snacks.picker, configured to behave like telescope: lua/config/picker.lua)
+keymap.set("n", "<leader>ff", function() require("snacks").picker.files() end, {
     desc = "Search files"
 })
 
-keymap.set("n", "<leader>fg", function() require('telescope.builtin').live_grep() end, {
+keymap.set("n", "<leader>fg", function() require("snacks").picker.grep() end, {
     desc = "Grep search"
 })
 
-keymap.set("n", "<leader>fh", function() require('telescope.builtin').help_tags() end, {
+keymap.set("n", "<leader>fh", function() require("snacks").picker.help() end, {
     desc = "Search vim in help files"
 })
 
-keymap.set("n", "<leader>ft", function() require('telescope.builtin').tags() end, {
-    desc = "Search tags in current buffer"
+keymap.set("n", "<leader>ft", function() require("snacks").picker.tags() end, {
+    desc = "Search tags in the project"
 })
 
-keymap.set("n", "<leader>fb", function() require('telescope.builtin').buffers() end, {
+keymap.set("n", "<leader>fb", function() require("snacks").picker.buffers() end, {
     desc = "Search buffers"
 })
 
-keymap.set("n", "<leader>fr", function() require('telescope.builtin').oldfiles() end, {
+keymap.set("n", "<leader>fr", function() require("snacks").picker.recent() end, {
     desc = "Search recent files"
 })
 
-keymap.set("n", "<leader>tv", "<cmd>TodoTrouble<cr>", {
+-- TODO/FIX/HACK/WARN/PERF/NOTE/TEST comments (source registered by todo-comments.nvim)
+keymap.set("n", "<leader>tv", function() require("snacks").picker.todo_comments() end, {
     desc = "List all TODOs"
 })

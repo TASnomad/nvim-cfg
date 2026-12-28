@@ -8,7 +8,9 @@ gs.setup {
     topdelete = { text = "‾" },
     changedelete = { text = "│" },
   },
-  word_diff = true,
+  -- Off by default: in-buffer word diff draws changed words in reverse video,
+  -- which looks like colour glitches while editing. Toggle it with <leader>hw.
+  word_diff = false,
   on_attach = function(bufnr)
     local function map(mode, l, r, opts)
       opts = opts or {}
@@ -42,16 +44,6 @@ gs.setup {
     map("n", "<leader>hb", function()
       gs.blame_line { full = true }
     end, { desc = "Blame current line" })
+    map("n", "<leader>hw", gs.toggle_word_diff, { desc = "Toggle git word diff" })
   end,
 }
-
-vim.api.nvim_create_autocmd('ColorScheme', {
-  pattern = "*",
-  callback = function()
-    vim.cmd [[
-      hi GitSignsChangeInline gui=reverse
-      hi GitSignsAddInline gui=reverse
-      hi GitSignsDeleteInline gui=reverse
-    ]]
-  end
-})

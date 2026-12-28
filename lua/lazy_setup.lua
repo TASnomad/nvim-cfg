@@ -1,4 +1,6 @@
 local lazy_opts = {
+    -- no plugin needs luarocks (avoids the hererocks errors in :checkhealth lazy)
+    rocks = { enabled = false },
     ui = {
         border = "rounded",
         title = "Plugin manager",

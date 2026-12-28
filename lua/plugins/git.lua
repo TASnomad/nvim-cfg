@@ -14,9 +14,16 @@ return {
     },
     {
         "NeogitOrg/neogit",
+        -- loaded on first :Neogit (<leader>gg is mapped in lua/config/fugitive.lua)
+        cmd = { "Neogit", "NeogitCommit", "NeogitLogCurrent", "NeogitResetState" },
         dependencies = {
             "nvim-lua/plenary.nvim",  -- required
             "sindrets/diffview.nvim", -- optional - Diff integration
         }
+    },
+    {
+        "sindrets/diffview.nvim",
+        cmd = { "DiffviewOpen", "DiffviewFileHistory", "DiffviewClose", "DiffviewToggleFiles",
+            "DiffviewFocusFiles", "DiffviewRefresh", "DiffviewLog" },
     },
 }

@@ -1,7 +1,9 @@
 if vim.fn.executable("tree-sitter") == 1 then
     require("nvim-treesitter").install({
         "python", "cpp", "lua", "vim", "rust", "go", "json", "heex", "eex", "css", "elixir", "html", "typescript",
-        "javascript"
+        "javascript",
+        -- so these get treesitter instead of regex syntax highlighting
+        "bash", "yaml", "toml", "make", "dockerfile", "gitcommit", "git_config", "git_rebase", "gitignore",
     })
 else
     vim.schedule(function()

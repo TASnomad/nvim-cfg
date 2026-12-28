@@ -4,7 +4,8 @@
 local exports = {}
 
 function exports.indent_level(lnum)
-  return vim.fn.indent(lnum) / vim.bo.shiftwidth
+  -- shiftwidth(), not 'shiftwidth': the option is 0 when it follows 'tabstop'
+  return vim.fn.indent(lnum) / vim.fn.shiftwidth()
 end
 
 function exports.next_non_blank_line(lnum)

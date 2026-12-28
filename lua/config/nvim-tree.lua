@@ -11,7 +11,6 @@ nvim_tree.setup {
     hijack_unnamed_buffer_when_opening = false,
     open_on_tab = false,
     sort_by = "name",
-    update_cwd = true,
     view = {
         width = 30,
         side = "left",
@@ -30,7 +29,9 @@ nvim_tree.setup {
             },
         },
         icons = {
-            webdev_colors = true,
+            web_devicons = {
+                file = { color = true },
+            },
         },
     },
     hijack_directories = {
@@ -39,7 +40,7 @@ nvim_tree.setup {
     },
     update_focused_file = {
         enable = true,
-        update_cwd = true,
+        update_root = true,
         ignore_list = {},
     },
     diagnostics = {

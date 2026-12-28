@@ -21,8 +21,6 @@ return {
         end,
         dependencies = { "nvim-lua/plenary.nvim" },
     },
-    -- Comment plugin
-    { "tpope/vim-commentary",   event = "VeryLazy" },
     { "simnalamburt/vim-mundo", cmd = { "MundoToggle", "MundoShow" } },
     -- Automatic insertion and deletion of a pair of characters
     { "Raimondi/delimitMate",   event = "InsertEnter" },
@@ -129,14 +127,6 @@ return {
             return false
         end,
         ft = { "tmux" },
-    },
-    {
-        "j-hui/fidget.nvim",
-        event = "VeryLazy",
-        tag = "legacy",
-        config = function()
-            require("config.fidget-nvim")
-        end,
     },
     {
         "wakatime/vim-wakatime",

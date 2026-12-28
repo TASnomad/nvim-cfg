@@ -10,5 +10,4 @@ fterm.setup({
 })
 ---@diagnostic enable: missing-fields
 
-vim.keymap.set('n', '<C-g>', '<cmd>lua require("FTerm").toggle()<CR>', { desc = "Toggle terminal" })
-vim.keymap.set('t', '<C-g>', '<C-\\><C-n><CMD>lua require("FTerm").toggle()<CR>', { desc = "Toggle terminal" })
+-- <C-g> keymaps: in the plugin spec (lua/plugins/ui.lua), they load FTerm on first use

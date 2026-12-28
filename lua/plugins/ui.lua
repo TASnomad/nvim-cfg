@@ -36,25 +36,15 @@ return {
     -- better UI for some nvim actions
     {
         "folke/snacks.nvim",
+        -- recommended by snacks (`:checkhealth snacks`)
+        priority = 1000,
         opts = {
             input = {},
-            picker = {
-                ui_select = true,
-            },
+            -- replaces telescope, with the same behaviour: see lua/config/picker.lua
+            picker = require("config.picker"),
         },
     },
     { "akinsho/git-conflict.nvim", version = "*", config = true },
-    {
-        "nvim-telescope/telescope.nvim",
-        version = "*",
-        dependencies = {
-            "nvim-lua/plenary.nvim",
-            "nvim-telescope/telescope-symbols.nvim",
-        },
-        config = function()
-            require("telescope").setup({})
-        end
-    },
     {
         "nvim-tree/nvim-tree.lua",
         dependencies = { "nvim-tree/nvim-web-devicons" },
@@ -70,8 +60,6 @@ return {
     },
     {
         "lukas-reineke/indent-blankline.nvim",
-        main = "ibl",
-        opts = {},
         config = function()
             require("config.ident-blankline")
         end
@@ -85,26 +73,18 @@ return {
     },
     {
         "folke/tokyonight.nvim",
+        -- load the colorscheme before every other plugin sets its highlights
+        priority = 1000,
         config = function()
             vim.cmd("colorscheme tokyonight-storm")
         end
     },
     {
-        "catgoose/nvim-colorizer.lua",
-        event = "BufReadPre",
-        config = function()
-            require("colorizer").setup({
-                filetypes = { "*" },
-                user_default_options = {
-                    hex                = { default = true },
-                    rgb                = { enable = true },
-                    hsl                = { enable = true },
-                    mode               = "virtualtext", -- or "background", "foreground", "underline"
-                    virtualtext        = "■",
-                    virtualtext_inline = true
-                }
-            })
-        end
+        "sontungexpt/witch-colors",
+        lazy = false,
+        opts = {
+            style = "bg"
+        }
     },
     {
         "folke/noice.nvim",
@@ -141,11 +121,12 @@ return {
             },
             popupmenu = {
                 enabled = true,
-                backend = "cmp"
+                -- blink.cmp draws its own menus; this only styles Neovim's native
+                -- completion menu (<C-n>, omnifunc). "cmp" would need nvim-cmp.
+                backend = "nui"
             },
             presets = {
                 bottom_search = true,         -- use a classic bottom cmdline for search
-                command_palette = true,       -- position the cmdline and popupmenu together
                 long_message_to_split = true, -- long messages will be sent to a split
                 inc_rename = false,           -- enables an input dialog for inc-rename.nvim
                 lsp_doc_border = false,       -- add a border to hover docs and signature help
@@ -154,6 +135,10 @@ return {
     },
     {
         "numToStr/FTerm.nvim",
+        keys = {
+            { "<C-g>", function() require("FTerm").toggle() end, desc = "Toggle terminal" },
+            { "<C-g>", "<C-\\><C-n><cmd>lua require('FTerm').toggle()<cr>", mode = "t", desc = "Toggle terminal" },
+        },
         config = function()
             require("config.fterm")
         end

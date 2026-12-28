@@ -27,14 +27,6 @@ vim.api.nvim_create_autocmd({ 'TermOpen' }, {
     command = 'startinsert'
 })
 
--- More accurate syntax highlighting? (see `:h syn-sync`)
-local accurate_syn_highlight_group = vim.api.nvim_create_augroup('accurate_syn_highlight', { clear = true })
-vim.api.nvim_create_autocmd({ 'BufEnter' }, {
-    group = accurate_syn_highlight_group,
-    pattern = '*',
-    command = 'syntax sync fromstart'
-})
-
 local numbertoggle_group = vim.api.nvim_create_augroup('numbertoggle', { clear = true })
 vim.api.nvim_create_autocmd({ "BufEnter", "FocusGained", "InsertLeave", "WinEnter" }, {
     group = numbertoggle_group,
@@ -48,15 +40,27 @@ vim.api.nvim_create_autocmd({ "BufLeave", "FocusLost", "InsertEnter", "WinLeave"
 })
 
 
--- Format with LSP client
+-- Format on save with LSP: at most one BufWritePre per buffer (re-created, not
+-- stacked, when clients attach again, e.g. after :LspRestart), only when an
+-- attached client can format. Formats with every attached client that can.
+local lsp_format_group = vim.api.nvim_create_augroup("lsp_format_on_save", { clear = true })
 vim.api.nvim_create_autocmd("LspAttach", {
     group = vim.api.nvim_create_augroup("lsp", { clear = true }),
     callback = function(args)
+        local client = vim.lsp.get_client_by_id(args.data.client_id)
+        if not (client and client:supports_method("textDocument/formatting", args.buf)) then
+            return
+        end
+        vim.api.nvim_clear_autocmds({ group = lsp_format_group, buffer = args.buf })
         vim.api.nvim_create_autocmd("BufWritePre", {
+            group = lsp_format_group,
             buffer = args.buf,
             callback = function()
-                vim.lsp.buf.format { async = false, id = args.data.client_id }
-            end
+                -- the formatting client may have been stopped since
+                if #vim.lsp.get_clients({ bufnr = args.buf, method = "textDocument/formatting" }) > 0 then
+                    vim.lsp.buf.format({ bufnr = args.buf, async = false })
+                end
+            end,
         })
     end
 })
@@ -82,8 +86,6 @@ vim.api.nvim_create_autocmd({ "ColorScheme" }, {
     -- Define or override some highlight groups
     callback = function()
         local highlights = {
-            -- For yank highlight
-            YankColor   = { fg = "#6CB6EB", bg = "#D38AEA", bold = true },
             -- For cursor colors
             Cursor      = { bold = true, bg = "#00C918", fg = "black" },
             Cursor2     = { fg = "red", bg = "red" },
@@ -91,6 +93,11 @@ vim.api.nvim_create_autocmd({ "ColorScheme" }, {
             FloatBorder = { fg = "LightGreen", bg = "NONE" },
             -- For matching parentheses
             MatchParen  = { bold = true, underline = true },
+            -- Diagnostic virtual text with line backgrounds (the Error Lens look)
+            DiagnosticVirtualTextError = { fg = "#E04343", bg = "#3B1F1F" },
+            DiagnosticVirtualTextWarn  = { fg = "#CCA82A", bg = "#2F2A1A" },
+            DiagnosticVirtualTextInfo  = { fg = "#3794FF", bg = "#1A2535" },
+            DiagnosticVirtualTextHint  = { fg = "#1EB464", bg = "#1A2B22" },
         }
 
         for group, opts in pairs(highlights) do
@@ -104,7 +111,6 @@ vim.api.nvim_create_autocmd({ "TextYankPost" }, {
     pattern = "*",
     group = vim.api.nvim_create_augroup("highlight_yank", { clear = true }),
     callback = function()
-        -- We can use YankColor
         vim.hl.hl_op { higroup = "IncSearch", timeout = 300 }
     end
 })
@@ -141,43 +147,57 @@ vim.api.nvim_create_autocmd({ "FocusGained", "CursorHold" }, {
     end
 })
 
-local large_file_group = vim.api.nvim_create_augroup('LargeFile', { clear = true })
-vim.api.nvim_create_autocmd({ "BufReadPre" }, {
-    pattern = '*',
-    group = large_file_group,
-    -- solution from: https://vi.stackexchange.com/a/169/15292
-    callback = function()
-        local large_fsize = 10485760 -- 10MB
-        local file = vim.fn.expand('<afile>')
-        local stat = vim.fn.getfsize(file)
+-- Large files: tag them with the `bigfile` filetype. LSP configs, treesitter and
+-- ftplugins all key off the filetype, so nothing attaches to that buffer, and
+-- nothing global (like eventignore) is touched: other buffers are not affected.
+local big_file_size = 10 * 1024 * 1024 -- 10MB
 
-        if stat > large_fsize or stat == -2 then
-            vim.opt.eventignore:append { "all" }
-            vim.o.relativenumber = true
-            vim.cmd('setlocal noswapfile bufhidden=unload buftype=nowrite undolevels=-1')
-        else
-            vim.opt.eventignore:remove { "all", "relativenumber" }
-        end
-    end
+vim.filetype.add({
+    pattern = {
+        [".*"] = {
+            function(path, buf)
+                if path and buf and vim.fn.getfsize(path) > big_file_size then
+                    return "bigfile"
+                end
+            end,
+            { priority = math.huge }, -- checked before any other filetype rule
+        },
+    },
 })
 
-local remove_cursor_postion_group = vim.api.nvim_create_augroup('resume_cursor_position', { clear = true })
+vim.api.nvim_create_autocmd("FileType", {
+    group = vim.api.nvim_create_augroup("big_file", { clear = true }),
+    pattern = "bigfile",
+    callback = function(args)
+        vim.bo[args.buf].swapfile = false
+        vim.bo[args.buf].undolevels = -1
+        vim.wo[0][0].foldmethod = "manual" -- like :setlocal, skips the Lua foldexpr
+        vim.b[args.buf].completion = false -- blink.cmp checks this
+        vim.notify("Big file: LSP, treesitter and folding disabled", vim.log.levels.WARN,
+            { title = "Big file" })
+    end,
+})
+
+local resume_cursor_position_group = vim.api.nvim_create_augroup('resume_cursor_position', { clear = true })
 vim.api.nvim_create_autocmd({ "BufReadPost" }, {
     pattern = '*',
-    group = remove_cursor_postion_group,
-    -- Only resume last cursor position when there is no go-to-line command (something like '+23').   callback = function()
-    callback = function()
-        local last_line = vim.fn.line("'\"")
+    group = resume_cursor_position_group,
+    -- Resume the last cursor position, except for commit messages, when a go-to-line
+    -- command is given (`+23`, or `+` for the last line), or when the saved line is invalid.
+    callback = function(args)
+        if vim.bo[args.buf].filetype:match("commit") then
+            return
+        end
 
-        if last_line > 1 and last_line <= vim.fn.line('$') and not vim.bo.filetype:match("commit") then
-            for _, arg in ipairs(vim.v.argv) do
-                -- Check if a go-to-line command is given.
-                if arg:match("^%+%d+$") then
-                    return
-                end
+        for _, arg in ipairs(vim.v.argv) do
+            if arg:match("^%+%d*$") then
+                return
             end
         end
 
-        vim.cmd("normal! g`\"zvzz")
+        local last_line = vim.api.nvim_buf_get_mark(args.buf, '"')[1]
+        if last_line > 1 and last_line <= vim.api.nvim_buf_line_count(args.buf) then
+            vim.cmd("normal! g`\"zvzz")
+        end
     end
 })

@@ -24,12 +24,11 @@ if vim.g.neovide then
     vim.g.neovide_cursor_vfx_mode = ""
     vim.g.neovide_cursor_vfx_particle_density = 10.0
     vim.g.neovide_cursor_vfx_opacity = 150.0
-    if vim.g.is_mac then
+    -- checked directly: vim.g.is_mac is only set later, by lua/globals.lua
+    if vim.fn.has("macunix") == 1 then
         vim.g.neovide_input_use_logo = 1
     end
-    vim.schedule(function()
-        vim.opt.clipboard = "unnamedplus"
-    end)
+    -- clipboard: set in lua/options.lua
 end
 
 local core_conf_files = {
@@ -44,6 +43,5 @@ local core_conf_files = {
 
 for _, f in ipairs(core_conf_files) do
     local m, _ = string.gsub(f, "%.lua", "")
-    package.loaded[m] = nil
     require(m)
 end

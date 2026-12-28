@@ -1,4 +1,3 @@
-local api = vim.api
 local utils = require("utils")
 
 function _G.inspect(item)
@@ -30,9 +29,12 @@ if utils.executable('python3') then
             utils.executable(python_host) and python_host or vim.fn.exepath("python3")
     end
 else
-    api.nvim_echo({ { "Python3 executable not found! You must install Python3 and set its PATH correctly!" } }, true,
-        { err = true })
-    return
+    -- Only vim-mundo needs python3: warn, but keep loading the rest of this file.
+    vim.g.loaded_python3_provider = 0
+    vim.schedule(function()
+        vim.notify("python3 not found: vim-mundo (undo tree) won't work",
+            vim.log.levels.WARN, { title = "Python provider" })
+    end)
 end
 
 vim.g.mapleader = " "
@@ -58,9 +60,8 @@ vim.g.loaded_tarPlugin = 1
 -- Do not load the tutor plugin
 vim.g.loaded_tutor_mode_plugin = 1
 
--- Do not use builtin matchit.vim and matchparen.vim since we use vim-matchup
-vim.g.loaded_matchit = 1
-vim.g.loaded_matchparen = 1
+-- Builtin matchparen (highlight the matching bracket, style: MatchParen in
+-- lua/autocommands.lua) and matchit (`%` on if/else/end, HTML tags...) are kept on.
 
 -- Disable sql omni completion, it is broken.
 vim.g.loaded_sql_completion = 1
