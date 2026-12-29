@@ -13,14 +13,14 @@ if vim.fn.exists(":lsp") == 2 then
 end
 
 vim.api.nvim_create_user_command(
-  "Datetime",
-  function(opts)
-    local args = opts.args ~= "" and tonumber(opts.args) or nil
-    vim.print(utils.iso_time(args))
-  end,
-  {
-    nargs = "?"
-  }
+    "Datetime",
+    function(opts)
+        local args = opts.args ~= "" and tonumber(opts.args) or nil
+        vim.print(utils.iso_time(args))
+    end,
+    {
+        nargs = "?"
+    }
 )
 
 utils.cabbrev("man", "Man")

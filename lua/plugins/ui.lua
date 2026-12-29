@@ -55,6 +55,7 @@ return {
     },
     { "akinsho/git-conflict.nvim", version = "*", config = true },
     {
+
         "nvim-tree/nvim-tree.lua",
         dependencies = { "nvim-tree/nvim-web-devicons" },
         config = function()
@@ -70,7 +71,7 @@ return {
     {
         "lukas-reineke/indent-blankline.nvim",
         config = function()
-            require("config.ident-blankline")
+            require("config.indent-blankline")
         end
     },
     {

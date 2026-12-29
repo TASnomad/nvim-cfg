@@ -51,4 +51,3 @@ vim.g.loaded_tutor_mode_plugin = 1
 
 -- Disable sql omni completion, it is broken.
 vim.g.loaded_sql_completion = 1
-
