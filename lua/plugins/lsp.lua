@@ -1,7 +1,7 @@
 return {
     -- the only mason.setup(): lua/config/lsp.lua and lua/config/dap.lua rely on it
-    { "williamboman/mason.nvim", opts = {} },
-    "williamboman/mason-lspconfig.nvim",
+    { "mason-org/mason.nvim", opts = {} },
+    "mason-org/mason-lspconfig.nvim",
     -- lua_ls setup for Neovim config / plugins: runtime + required plugins only
     {
         "folke/lazydev.nvim",

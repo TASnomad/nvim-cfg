@@ -25,13 +25,22 @@ return {
     { "nvim-tree/nvim-web-devicons", event = "VeryLazy" },
     -- Highlight URLs inside vim
     { "itchyny/vim-highlighturl",    event = "VeryLazy" },
+    -- Listed buffers as tabs, ordered by buffer number (underline on the current one:
+    -- `custom_highlight` group in lua/autocommands.lua)
     {
-        "akinsho/bufferline.nvim",
-        event = { "BufEnter" },
-        config = function()
-            require("config.bufferline")
-        end,
-        dependencies = 'nvim-tree/nvim-web-devicons'
+        "nvim-mini/mini.tabline",
+        lazy = false,
+        dependencies = "nvim-tree/nvim-web-devicons",
+        opts = {
+            -- "<bufnr> <icon> <name> [●] │" (● = unsaved changes): labels are plain text in
+            -- the tab's colours, so the separator is a character, not a coloured slant
+            format = function(buf_id, label)
+                local modified = vim.bo[buf_id].modified and "● " or ""
+                return " " .. buf_id .. MiniTabline.default_format(buf_id, label) .. modified .. "│"
+            end,
+            -- "Tab 2/3" section (only with several tabpages) at the right edge
+            tabpage_section = "right",
+        },
     },
     -- better UI for some nvim actions
     {
@@ -80,11 +89,25 @@ return {
         end
     },
     {
-        "sontungexpt/witch-colors",
-        lazy = false,
-        opts = {
-            style = "bg"
-        }
+        -- Colour hex literals with their own colour as background
+        "nvim-mini/mini.hipatterns",
+        event = { "BufReadPost", "BufNewFile" },
+        config = function()
+            local hipatterns = require("mini.hipatterns")
+            -- #RRGGBBAA and 0xRRGGBB: coloured with the RGB part (alpha ignored)
+            local function hex_group(prefix_len)
+                return function(_, match)
+                    return hipatterns.compute_hex_color_group("#" .. match:sub(prefix_len + 1, prefix_len + 6), "bg")
+                end
+            end
+            hipatterns.setup({
+                highlighters = {
+                    hex_color = hipatterns.gen_highlighter.hex_color(),
+                    hex_color_alpha = { pattern = "#%x%x%x%x%x%x%x%x%f[%W]", group = hex_group(1) },
+                    hex_color_0x = { pattern = "%f[%w]0[xX]%x%x%x%x%x%x%f[%W]", group = hex_group(2) },
+                },
+            })
+        end,
     },
     {
         "folke/noice.nvim",

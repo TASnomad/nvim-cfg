@@ -103,6 +103,18 @@ vim.api.nvim_create_autocmd({ "ColorScheme" }, {
         for group, opts in pairs(highlights) do
             vim.api.nvim_set_hl(0, group, opts)
         end
+
+        -- mini.tabline: current buffer's tab in green, underlined, on a brighter background
+        -- (unsaved changes keep the colourscheme's yellow); "Tab 2/3" section in purple
+        for _, group in ipairs({ "MiniTablineCurrent", "MiniTablineModifiedCurrent" }) do
+            local hl = vim.api.nvim_get_hl(0, { name = group, link = false })
+            hl.underline = true
+            hl.bg = "#3d59a1"
+            vim.api.nvim_set_hl(0, group, hl)
+        end
+        vim.api.nvim_set_hl(0, "MiniTablineCurrent",
+            vim.tbl_extend("force", vim.api.nvim_get_hl(0, { name = "MiniTablineCurrent" }), { fg = "#9ece6a" }))
+        vim.api.nvim_set_hl(0, "MiniTablineTabpagesection", { fg = "#1f2335", bg = "#bb9af7", bold = true })
     end
 })
 

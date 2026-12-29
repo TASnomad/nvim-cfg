@@ -36,9 +36,6 @@ local servers = {
     },
     dockerls = {},
     docker_compose_language_service = {},
-    denols = {
-        root_markers = { "deno.json", "deno.jsonc" }
-    },
     biome = {},
     bashls = {},
     graphql = {},
@@ -57,6 +54,17 @@ local servers = {
     vimls = {},
     buf_ls = {},
     clangd = {},
+    -- cssls + tailwindcss: Neovim colours the colours they report (CSS functions
+    -- and names, Tailwind classes; vim.lsp.document_color is on by default).
+    -- tailwindcss only starts in projects with a Tailwind/PostCSS config or dependency.
+    cssls = {},
+    tailwindcss = {},
+}
+
+-- Per-server config besides `settings`
+local server_config = {
+    -- no CSS formatter (lspconfig turns it on): format on save would rewrite CSS files
+    cssls = { init_options = { provideFormatter = false } },
 }
 
 local function configure_pylsp_venv(_, config)
@@ -200,11 +208,11 @@ mason_lspconfig.setup({
 })
 
 for k, v in pairs(servers) do
-    vim.lsp.config(k, {
+    vim.lsp.config(k, vim.tbl_extend("force", server_config[k] or {}, {
         on_attach = custom_attach,
         before_init = k == "pylsp" and configure_pylsp_venv or nil,
         settings = v,
-    })
+    }))
     vim.lsp.enable(k)
 end
 
