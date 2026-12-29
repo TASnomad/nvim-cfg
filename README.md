@@ -75,6 +75,7 @@ Leader is `<Space>`. Press it and wait to see the available mappings (which-key)
 | `grr` | References |
 | `gri` | Implementation |
 | `grt` | Type definition |
+| `grx` | Run code lens |
 | `grn` | Rename |
 | `gra` | Code actions |
 | `gO` | Document symbols |
