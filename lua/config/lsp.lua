@@ -59,6 +59,7 @@ local servers = {
     -- tailwindcss only starts in projects with a Tailwind/PostCSS config or dependency.
     cssls = {},
     tailwindcss = {},
+    asm_lsp = {},
 }
 
 -- Per-server config besides `settings`
