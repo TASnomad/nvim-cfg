@@ -42,3 +42,8 @@ require("which-key").add({
     { "gO",  desc = "Document symbols" },
     { "K",   desc = "Hover documentation" },
 })
+
+-- Group label for the debugger keys (lua/config/dap.lua)
+require("which-key").add({
+    { "<leader>d", group = "Debug" },
+})

@@ -89,6 +89,9 @@ vim.api.nvim_create_autocmd({ "ColorScheme" }, {
             -- For cursor colors
             Cursor                     = { bold = true, bg = "#00C918", fg = "black" },
             Cursor2                    = { fg = "red", bg = "red" },
+            -- Multicursors look like the main cursor; their selections use VS Code's blue
+            MCursor                    = { bold = true, bg = "#00C918", fg = "black" },
+            MCursorVisual              = { bg = "#264F78" },
             -- For floating window border
             FloatBorder                = { fg = "LightGreen", bg = "NONE" },
             -- For matching parentheses
