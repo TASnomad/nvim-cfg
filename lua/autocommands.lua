@@ -2,12 +2,12 @@ local utils = require("utils")
 
 -- Do not use smart case in command line mode, extracted from https://vi.stackexchange.com/a/16511/15292.
 local dynamic_smartcase_group = vim.api.nvim_create_augroup('dynamic_smartcase', { clear = true })
-vim.api.nvim_create_autocmd({ 'CmdLineEnter' }, {
+vim.api.nvim_create_autocmd({ 'CmdlineEnter' }, {
     group = dynamic_smartcase_group,
     pattern = ':',
     command = 'set nosmartcase'
 })
-vim.api.nvim_create_autocmd({ 'CmdLineLeave' }, {
+vim.api.nvim_create_autocmd({ 'CmdlineLeave' }, {
     group = dynamic_smartcase_group,
     pattern = ':',
     command = 'set smartcase'
