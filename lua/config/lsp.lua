@@ -148,9 +148,9 @@ local custom_attach = function(client, bufnr)
     -- Hover, references, implementation, rename, code action, type definition and
     -- document symbols use Neovim's defaults (:h lsp-defaults); their which-key
     -- descriptions are in lua/config/which-key.lua.
-    vim.keymap.set("n", "gd", vim.lsp.buf.definition, with_desc("go to definition"))
-    vim.keymap.set("n", "gD", vim.lsp.buf.declaration, with_desc("go to declaration"))
-    vim.keymap.set("n", "gK", vim.lsp.buf.signature_help, with_desc("Show signature"))
+    vim.keymap.set("n", "gd", vim.lsp.buf.definition, with_desc("Go to definition"))
+    vim.keymap.set("n", "gD", vim.lsp.buf.declaration, with_desc("Go to declaration"))
+    vim.keymap.set("n", "gK", vim.lsp.buf.signature_help, with_desc("Signature help"))
     -- Next/previous diagnostic: Neovim's ]d / [d, typed )d / (d (see lua/mappings.lua);
     -- the float on jump comes from `jump.on_jump` in the diagnostic config below.
     vim.keymap.set("n", "<leader>q", function() vim.diagnostic.setqflist({ open = true }) end,
@@ -168,14 +168,15 @@ local custom_attach = function(client, bufnr)
 
     -- Debugger keymaps: see lua/config/dap.lua
 
-    -- Set some key bindings conditional on server capabilities
+    -- Set some key bindings conditional on server capabilities.
+    -- grf: format, next to Neovim's other gr* LSP keys (grn, gra…)
     if client.server_capabilities.documentFormattingProvider then
-        vim.keymap.set("n", "<space>f", function()
+        vim.keymap.set("n", "grf", function()
             vim.lsp.buf.format({ async = false, id = client.id })
         end, with_desc("Format buffer"))
     end
     if client.server_capabilities.documentRangeFormattingProvider then
-        vim.keymap.set("x", "<space>f", function()
+        vim.keymap.set("x", "grf", function()
             vim.lsp.buf.format({ async = false, id = client.id })
         end, with_desc("Format selection"))
     end

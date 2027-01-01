@@ -10,10 +10,10 @@ keymap.set("n", "x", "xzz")
 keymap.set("n", "<PageUp>", "<PageUp>zz")
 keymap.set("n", "<PageDown>", "<PageDown>zz")
 
-keymap.set("n", "<C-H>", "<C-W><C-H>")
-keymap.set("n", "<C-K>", "<C-W><C-K>")
-keymap.set("n", "<C-L>", "<C-W><C-L>")
-keymap.set("n", "<C-J>", "<C-W><C-J>")
+keymap.set("n", "<C-H>", "<C-W><C-H>", { desc = "Go to left window" })
+keymap.set("n", "<C-K>", "<C-W><C-K>", { desc = "Go to upper window" })
+keymap.set("n", "<C-L>", "<C-W><C-L>", { desc = "Go to right window" })
+keymap.set("n", "<C-J>", "<C-W><C-J>", { desc = "Go to lower window" })
 
 -- Clear search highlights and multicursors (:h mcursor-clear). Stands in for the default
 -- CTRL-L, which is taken by window navigation above.
@@ -46,7 +46,7 @@ keymap.set("n", "<leader>tp", "<cmd>tabprevious<cr>", {
 
 keymap.set("n", "<leader>ev", "<cmd>tabnew $MYVIMRC  <bar> tcd %:h<cr>", {
     silent = true,
-    desc = "Open nvim init.lua file"
+    desc = "Edit config (init.lua)"
 })
 
 -- gx: Neovim's built-in is used (opens the URL / path under cursor, cross-platform)
@@ -65,20 +65,13 @@ keymap.set("n", "<leader>sv", "<cmd>restart<cr>", {
     desc = "Restart nvim (reload config)"
 })
 
-keymap.set("n", "<space>o", "printf('m`%so<ESC>``', v:count1)", {
-    expr = true,
-    desc = "Insert line below"
-})
-
-keymap.set("n", "<space>O", "printf('m`%sO<ESC>``', v:count1)", {
-    expr = true,
-    desc = "Insert line above"
-})
+-- Insert empty lines below / above: Neovim's built-in ]<Space> / [<Space>, typed
+-- )<Space> / (<Space> (AZERTY remap at the end of this file).
 
 -- Reselect the text that has just been pasted, see also https://stackoverflow.com/a/4317090/6064933.
 keymap.set("n", "<leader>v", "printf('`[%s`]', getregtype()[0])", {
     expr = true,
-    desc = "reselect last pasted area",
+    desc = "Reselect last paste",
 })
 
 -- Always use very magic mode for searching
@@ -89,7 +82,7 @@ keymap.set("n", "/", [[/\v]], {
 -- Close location list or quickfix list if they are present, see https://superuser.com/q/355325/736190
 keymap.set("n", [[\x]], "<cmd>windo lclose <bar> cclose <cr>", {
     silent = true,
-    desc = "close qf and location list",
+    desc = "Close quickfix and location lists",
 })
 
 -- Use Esc to quit builtin terminal
@@ -164,15 +157,15 @@ keymap.set("n", "<leader>ff", function() require("snacks").picker.files() end, {
 })
 
 keymap.set("n", "<leader>fg", function() require("snacks").picker.grep() end, {
-    desc = "Grep search"
+    desc = "Search text (grep)"
 })
 
 keymap.set("n", "<leader>fh", function() require("snacks").picker.help() end, {
-    desc = "Search vim in help files"
+    desc = "Search help"
 })
 
 keymap.set("n", "<leader>ft", function() require("snacks").picker.tags() end, {
-    desc = "Search tags in the project"
+    desc = "Search tags"
 })
 
 keymap.set("n", "<leader>fb", function() require("snacks").picker.buffers() end, {
@@ -184,14 +177,14 @@ keymap.set("n", "<leader>fr", function() require("snacks").picker.recent() end, 
 })
 
 -- TODO/FIX/HACK/WARN/PERF/NOTE/TEST comments (source registered by todo-comments.nvim)
-keymap.set("n", "<leader>tv", function() require("snacks").picker.todo_comments() end, {
-    desc = "List all TODOs"
+keymap.set("n", "<leader>fT", function() require("snacks").picker.todo_comments() end, {
+    desc = "Search TODO comments"
 })
 
 -- Git: everything else happens in Neogit (stage, commit, pull/push, fetch, branches),
 -- or in the <C-g> terminal. Hunk navigation/preview: lua/config/gitsigns.lua.
-keymap.set("n", "<leader>gg", "<cmd>Neogit<cr>", { desc = "Git: UI" })
-keymap.set({ "n", "x" }, "<leader>gb", "<cmd>Gitsigns blame<cr>", { desc = "Git: blame file" })
+keymap.set("n", "<leader>gg", "<cmd>Neogit<cr>", { desc = "Open Neogit" })
+keymap.set({ "n", "x" }, "<leader>gb", "<cmd>Gitsigns blame<cr>", { desc = "Blame file" })
 
 -- AZERTY: [ and ] need AltGr (PC) or Option+Shift (Mac), ( and ) are unshifted.
 -- Use ( and ) as the [ / ] prefixes: )d / (d diagnostics, )c / (c git hunks,

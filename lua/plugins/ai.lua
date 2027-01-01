@@ -42,7 +42,7 @@ return {
                         focus = true,
                     })
                 end,
-                desc = "AI: Toggle assistant",
+                desc = "Toggle assistant",
             },
             {
                 "<leader>as",
@@ -51,7 +51,7 @@ return {
                         filter = { installed = true },
                     })
                 end,
-                desc = "AI: Select assistant",
+                desc = "Select assistant",
             },
             {
                 "<C-.>",
@@ -66,7 +66,7 @@ return {
                 function()
                     require("sidekick.cli").send({ msg = "{file}" })
                 end,
-                desc = "AI: Send file path",
+                desc = "Send file path",
             },
             {
                 "<leader>at",
@@ -74,7 +74,7 @@ return {
                     require("sidekick.cli").send({ msg = "{this}" })
                 end,
                 mode = { "n", "x" },
-                desc = "AI: Send current context",
+                desc = "Send current context",
             },
             {
                 "<leader>av",
@@ -82,7 +82,7 @@ return {
                     require("sidekick.cli").send({ msg = "{selection}" })
                 end,
                 mode = "x",
-                desc = "AI: Send selection",
+                desc = "Send selection",
             },
             {
                 "<leader>ap",
@@ -90,14 +90,14 @@ return {
                     require("sidekick.cli").prompt()
                 end,
                 mode = { "n", "x" },
-                desc = "AI: Select prompt",
+                desc = "Select prompt",
             },
             {
                 "<leader>ad",
                 function()
                     require("sidekick.cli").close()
                 end,
-                desc = "AI: Detach session",
+                desc = "Detach session",
             },
         },
     },

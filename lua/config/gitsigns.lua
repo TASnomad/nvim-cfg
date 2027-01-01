@@ -40,10 +40,10 @@ gs.setup {
         end, { expr = true, desc = "previous hunk" })
 
         -- Actions
-        map("n", "<leader>hp", gs.preview_hunk, { desc = "Preview git hunk" })
+        map("n", "<leader>hp", gs.preview_hunk, { desc = "Preview hunk" })
         map("n", "<leader>hb", function()
             gs.blame_line { full = true }
         end, { desc = "Blame current line" })
-        map("n", "<leader>hw", gs.toggle_word_diff, { desc = "Toggle git word diff" })
+        map("n", "<leader>hw", gs.toggle_word_diff, { desc = "Toggle word diff" })
     end,
 }

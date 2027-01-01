@@ -43,7 +43,16 @@ require("which-key").add({
     { "K",   desc = "Hover documentation" },
 })
 
--- Group label for the debugger keys (lua/config/dap.lua)
+-- Leader group labels (descriptions inside a group carry no "AI:"/"Git:" prefix)
 require("which-key").add({
-    { "<leader>d", group = "Debug" },
+    { "<leader>a", group = "AI" },
+    { "<leader>b", group = "Buffer" },
+    { "<leader>d", group = "Debug" }, -- lua/config/dap.lua
+    { "<leader>e", group = "Config" },
+    { "<leader>f", group = "Find" },
+    { "<leader>g", group = "Git" },
+    { "<leader>h", group = "Git hunk" }, -- lua/config/gitsigns.lua
+    { "<leader>o", group = "Open" },
+    { "<leader>s", group = "Session" },
+    { "<leader>t", group = "Tabs" },
 })

@@ -53,6 +53,7 @@ Leader is `<Space>`. Press it and wait to see the available mappings (which-key)
 | `)d` / `(d` | Next / previous diagnostic (with its float) |
 | `)c` / `(c` | Next / previous git hunk |
 | `)q` / `(q` | Next / previous quickfix item |
+| `)<Space>` / `(<Space>` | Insert an empty line below / above |
 
 ### Files and search
 
@@ -64,7 +65,7 @@ Leader is `<Space>`. Press it and wait to see the available mappings (which-key)
 | `<leader>fr` | Recent files |
 | `<leader>fh` | Help |
 | `<leader>ft` | Tags |
-| `<leader>tv` | TODO / FIX / HACK… comments |
+| `<leader>fT` | TODO / FIX / HACK… comments |
 | `<leader>op` | File tree |
 
 ### LSP
@@ -80,7 +81,7 @@ Leader is `<Space>`. Press it and wait to see the available mappings (which-key)
 | `gra` | Code actions |
 | `gO` | Document symbols |
 | `K` / `gK` | Hover / signature help |
-| `<space>f` | Format (buffer, or selection in visual mode) |
+| `grf` | Format (buffer, or selection in visual mode) |
 | `<leader>q` / `<leader>Q` | Diagnostics in the quickfix list / buffer diagnostics in the location list |
 | `<leader>L` | Toggle inlay hints |
 
